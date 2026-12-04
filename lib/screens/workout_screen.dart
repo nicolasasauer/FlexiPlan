@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -62,6 +63,12 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   int _secondsRemaining = 0;
   Timer? _timer;
 
+  /// Zielzeitpunkt des laufenden Belastungs-/Rest-Timers. Die Anzeige
+  /// wird bei jedem Tick aus der echten Uhrzeit berechnet statt Ticks zu
+  /// zählen – so stimmt der Countdown auch, wenn Android die App im
+  /// Hintergrund pausiert (Anruf, App-Wechsel) und Ticks ausfallen.
+  DateTime? _timerEndsAt;
+
   /// Referenzuhr nach regulärem Ablauf des Belastungs-Timers: Sie führt
   /// den Timerstand sichtbar weiter (5 → 6 → 7 …), während der
   /// Eingabewert stabil bei der Vorgabe stehen bleibt. Wer die Übung
@@ -100,7 +107,19 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
         ];
         exerciseIndex = draft['exercise_index'] as int;
         setNumber = draft['set_number'] as int;
+        // Position und Logs müssen zum Plan passen, sonst liefe der
+        // Screen später in einen Index-Fehler.
+        final exercises = widget.plan.exercises;
+        if (logs.length != exercises.length ||
+            exerciseIndex < 0 ||
+            exerciseIndex >= exercises.length ||
+            setNumber < 1 ||
+            setNumber > exercises[exerciseIndex].sets) {
+          throw const FormatException('Entwurf passt nicht zum Plan.');
+        }
       } on Object {
+        exerciseIndex = 0;
+        setNumber = 1;
         start = DateTime.now();
         logs =
             List.generate(widget.plan.exercises.length, (_) => <SetLog>[]);
@@ -143,10 +162,13 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   /// verändert den Eingabewert nie von selbst.
   void _startOverrunReference() {
     _overrunTimer?.cancel();
-    _overrunReferenceSeconds = _exercise.durationSeconds;
+    final startedAt = _timerEndsAt ?? clock.now();
+    final base = _exercise.durationSeconds;
+    _overrunReferenceSeconds =
+        base + clock.now().difference(startedAt).inSeconds;
     _overrunTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      setState(
-          () => _overrunReferenceSeconds = (_overrunReferenceSeconds ?? 0) + 1);
+      setState(() => _overrunReferenceSeconds =
+          base + clock.now().difference(startedAt).inSeconds);
     });
   }
 
@@ -154,6 +176,17 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     _overrunTimer?.cancel();
     _overrunTimer = null;
     _overrunReferenceSeconds = null;
+  }
+
+  /// Verbleibende Sekunden bis [_timerEndsAt], aufgerundet (0,2 s Rest
+  /// zeigen noch "1") und nie negativ.
+  int _computeSecondsRemaining() {
+    final endsAt = _timerEndsAt;
+    if (endsAt == null) {
+      return 0;
+    }
+    final ms = endsAt.difference(clock.now()).inMilliseconds;
+    return ms <= 0 ? 0 : (ms / 1000).ceil();
   }
 
   /// Sprachansage der aktuellen Übung (Lastenheft 2.4), z. B.
@@ -239,6 +272,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
   void _startExerciseTimer() {
     _timer?.cancel();
+    _timerEndsAt =
+        clock.now().add(Duration(seconds: _exercise.durationSeconds));
     setState(() {
       _phase = _Phase.timing;
       _secondsRemaining = _exercise.durationSeconds;
@@ -247,7 +282,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       NativeFeedback.start();
     }
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsRemaining <= 1) {
+      final remaining = _computeSecondsRemaining();
+      if (remaining <= 0) {
         timer.cancel();
         setState(() {
           _secondsRemaining = 0;
@@ -261,7 +297,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
         // beenden" steht der Wert bereits exakt fest).
         _startOverrunReference();
       } else {
-        setState(() => _secondsRemaining -= 1);
+        setState(() => _secondsRemaining = remaining);
         _signalCountdownTick();
       }
     });
@@ -280,17 +316,19 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
   void _startRestTimer(int seconds) {
     _timer?.cancel();
+    _timerEndsAt = clock.now().add(Duration(seconds: seconds));
     setState(() {
       _phase = _Phase.resting;
       _secondsRemaining = seconds;
     });
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsRemaining <= 1) {
+      final remaining = _computeSecondsRemaining();
+      if (remaining <= 0) {
         timer.cancel();
         _signalTimerEnd();
         _advanceToNextSet();
       } else {
-        setState(() => _secondsRemaining -= 1);
+        setState(() => _secondsRemaining = remaining);
         _signalCountdownTick();
       }
     });
@@ -664,8 +702,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: () =>
-                    setState(() => _secondsRemaining += 30),
+                onPressed: () => setState(() {
+                  _timerEndsAt =
+                      _timerEndsAt?.add(const Duration(seconds: 30));
+                  _secondsRemaining = _computeSecondsRemaining();
+                }),
                 icon: const Icon(Icons.more_time, size: 28),
                 label: const Text('+30 Sek.'),
               ),

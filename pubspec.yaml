@@ -22,6 +22,8 @@ dependencies:
   # Kotlin-Gradle-Plugin an und baut mit dem Flutter-3.44-Template.
   file_picker: ^10.0.0
   http: ^1.6.0
+  # Testbare Uhr für die Workout-Timer (reines Dart, kein Plugin).
+  clock: ^1.1.1
 
 dev_dependencies:
   flutter_test:

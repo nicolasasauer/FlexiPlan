@@ -58,16 +58,34 @@ class TemplateRepository {
         throw TemplateRepositoryException(
             'GitHub antwortete mit Status ${response.statusCode}.');
       }
-      final entries = jsonDecode(response.body) as List<dynamic>;
-      final templates = entries
-          .cast<Map<String, dynamic>>()
-          .where((e) => (e['name'] as String).endsWith('.json'))
-          .map((e) => WorkoutTemplateRef(
-                fileName: e['name'] as String,
-                downloadUrl: e['download_url'] as String,
-              ))
-          .toList()
-        ..sort((a, b) => a.displayName.compareTo(b.displayName));
+      // Antwort defensiv lesen: Einträge ohne Namen/Download-Link (z. B.
+      // Unterordner) überspringen statt mit einem Cast-Fehler abzubrechen.
+      final Object? decoded;
+      try {
+        decoded = jsonDecode(response.body);
+      } on FormatException {
+        throw const TemplateRepositoryException(
+            'GitHub lieferte eine unlesbare Antwort.');
+      }
+      if (decoded is! List) {
+        throw const TemplateRepositoryException(
+            'GitHub lieferte eine unerwartete Antwort.');
+      }
+      final templates = <WorkoutTemplateRef>[];
+      for (final entry in decoded) {
+        if (entry is! Map) {
+          continue;
+        }
+        final name = entry['name'];
+        final url = entry['download_url'];
+        if (name is String &&
+            url is String &&
+            name.endsWith('.json') &&
+            url.startsWith('https://')) {
+          templates.add(WorkoutTemplateRef(fileName: name, downloadUrl: url));
+        }
+      }
+      templates.sort((a, b) => a.displayName.compareTo(b.displayName));
       return templates;
     } finally {
       if (_client == null) {
