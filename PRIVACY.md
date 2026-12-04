@@ -1,6 +1,6 @@
 # Datenschutzerklärung – FlexiPlan
 
-*Stand: Juli 2026*
+*Stand: Dezember 2026*
 
 ## Kurzfassung
 
@@ -9,7 +9,7 @@
 ## Im Detail
 
 - **Lokale Speicherung:** Alle Daten, die du in FlexiPlan eingibst oder erzeugst (importierte Trainingspläne, absolvierte Trainings-Sessions, Einstellungen), werden ausschließlich lokal auf deinem Gerät gespeichert.
-- **Keine Internetverbindung:** Die App benötigt und verwendet keine Internet-Berechtigung. Es findet keine Datenübertragung an den Entwickler oder an Dritte statt.
+- **Internetzugriff nur für Beispiel-Workouts:** Die App nutzt die Internet-Berechtigung ausschließlich, wenn du selbst auf „Beispiel-Workout laden“ tippst. Dann ruft sie die Liste und den Inhalt der Vorlagen direkt aus dem öffentlichen GitHub-Repository ab (api.github.com und raw.githubusercontent.com). Dabei werden keine deiner Trainingsdaten übertragen; GitHub erhält wie bei jedem Webseitenaufruf technisch bedingt deine IP-Adresse. Es gelten die Datenschutzbestimmungen von GitHub. Ohne diese Funktion arbeitet die App vollständig offline, und es findet keine Datenübertragung an den Entwickler statt.
 - **Kein Tracking, keine Drittanbieter:** Es gibt kein Nutzerkonto, keine Anmeldung, keine Werbung, kein Tracking und keine Analyse-Dienste (keine SDKs von Drittanbietern zur Datenerhebung).
 - **Datenlöschung:** Beim Löschen der App oder ihrer App-Daten werden alle gespeicherten Inhalte unwiderruflich von deinem Gerät entfernt. Ein Export deiner Historie erfolgt nur, wenn du ihn selbst manuell auslöst; diese Datei verbleibt in deiner eigenen Verwaltung.
 - **Externe Links:** Der in der App enthaltene Link zum GitHub-Repository öffnet deinen Standard-Browser. Erst ab diesem Zeitpunkt gelten die Datenschutzbestimmungen der aufgerufenen Website (GitHub).

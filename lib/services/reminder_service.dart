@@ -1,8 +1,8 @@
 /// Trainings-Erinnerungen: wöchentlich wiederkehrende lokale
 /// Benachrichtigungen zu einer festen Uhrzeit an gewählten Wochentagen.
 ///
-/// Komplett lokal (flutter_local_notifications, keine Internet-
-/// Berechtigung). Geplant wird inexakt (inexactAllowWhileIdle): Für eine
+/// Komplett lokal (flutter_local_notifications, kein Netzzugriff).
+/// Geplant wird inexakt (inexactAllowWhileIdle): Für eine
 /// Trainingserinnerung ist minutengenaue Zustellung unnötig, dafür
 /// braucht die App keine Exact-Alarm-Sonderberechtigung.
 library;
