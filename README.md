@@ -2,7 +2,7 @@
 
 **Minimalistischer, lokaler Workout-Begleiter und digitales Trainingstagebuch.**
 
-FlexiPlan führt dich interaktiv durch dein Training – Satz für Satz, mit Belastungs- und Pausen-Timern, Live-Anpassung von Gewicht und Wiederholungen sowie automatischer Trainingshistorie. Alles bleibt **lokal auf deinem Gerät**: keine Cloud, kein Konto, kein Tracking, nicht einmal eine Internet-Berechtigung.
+FlexiPlan führt dich interaktiv durch dein Training – Satz für Satz, mit Belastungs- und Pausen-Timern, Live-Anpassung von Gewicht und Wiederholungen sowie automatischer Trainingshistorie. Alles bleibt **lokal auf deinem Gerät**: keine Cloud, kein Konto, kein Tracking. Ins Internet geht die App nur, wenn du selbst auf „Beispiel-Workout laden“ tippst – dann holt sie die Vorlagen aus diesem Repository.
 
 Trainingspläne sind einfache **JSON-Dateien** – du kannst sie aus den [fertigen Vorlagen](workouts/) kopieren, von deinem Coach bekommen oder dir von einer KI (ChatGPT, Claude, Gemini …) maßschneidern lassen. Wie das geht, steht [unten](#eigene-workouts-erstellen-auch-per-ki).
 
@@ -188,7 +188,7 @@ Die Unit-, Widget- und Vorlagen-Tests laufen lokal ohne Emulator. Der Integratio
 
 ## Datenschutz
 
-FlexiPlan hat keine Internet-Berechtigung und erhebt keinerlei Daten – Details in der [Datenschutzerklärung](PRIVACY.md).
+FlexiPlan erhebt keinerlei Daten. Die Internet-Berechtigung dient ausschließlich dem manuell ausgelösten Abruf der Beispiel-Workouts von GitHub – Details in der [Datenschutzerklärung](PRIVACY.md).
 
 ## Lizenz
 

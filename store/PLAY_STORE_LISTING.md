@@ -23,7 +23,7 @@ SO FUNKTIONIERT'S
 Importiere deinen Trainingsplan als einfache JSON-Datei – per Datei-Auswahl oder direkt aus der Zwischenablage. FlexiPlan führt dich dann Satz für Satz durch dein Training: mit Belastungs-Timer für zeitbasierte Übungen (z. B. Planks), automatischem Pausen-Timer und großen Touch-Tasten, mit denen du Gewicht und Wiederholungen direkt beim Training anpasst.
 
 DEINE DATEN GEHÖREN DIR
-• Keine Internet-Berechtigung – deine Daten können dein Gerät technisch gar nicht verlassen
+• Deine Trainingsdaten verlassen dein Gerät nie – online geht die App nur, wenn du Beispiel-Workouts von GitHub lädst
 • Kein Konto, keine Anmeldung, kein Tracking, keine Werbung
 • Trainingshistorie mit Gesamtzeit, Sätzen, Wiederholungen und bewegtem Volumen – dauerhaft lokal gespeichert
 
@@ -66,6 +66,6 @@ Empfohlene Motive: Home mit aktivem Plan, Import mit validierter Vorschau, Worko
 ## Sonstige Console-Angaben (Kurzreferenz)
 
 - **Kategorie:** Gesundheit & Fitness
-- **Datensicherheit-Formular:** „Es werden keine Nutzerdaten erhoben oder weitergegeben" (App hat keine Internet-Berechtigung)
+- **Datensicherheit-Formular:** „Es werden keine Nutzerdaten erhoben oder weitergegeben" (Internet-Berechtigung nur für den manuell ausgelösten Abruf der Beispiel-Workouts von GitHub; es werden keine Nutzerdaten gesendet)
 - **Anzeigen enthalten:** Nein
 - **In-App-Käufe:** Nein

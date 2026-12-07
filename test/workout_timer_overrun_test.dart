@@ -99,4 +99,46 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(find.text('2'), findsOneWidget);
   });
+
+  testWidgets('"+30 Sek." verlängert die Satzpause', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final plan = WorkoutPlan.fromJson(<String, dynamic>{
+      'workout_title': 'Pausen-Test',
+      'exercises': [
+        {
+          'id': 1,
+          'name': 'Liegestütze',
+          'type': 'reps',
+          'sets': 2,
+          'reps': 5,
+          'bodyweight': true,
+          'rest_duration_seconds': 10,
+        }
+      ],
+    });
+
+    await tester.pumpWidget(MaterialApp(
+      home: WorkoutScreen(plan: plan, storage: StorageService()),
+    ));
+    await tester.pump();
+
+    await tester.tap(find.text('Satz beendet'));
+    await tester.pump();
+    expect(find.text('Satzpause'), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text('6'), findsOneWidget);
+
+    await tester.tap(find.text('+30 Sek.'));
+    await tester.pump();
+    expect(find.text('36'), findsOneWidget);
+
+    // Nach den restlichen 36 Sekunden geht es automatisch mit Satz 2 weiter.
+    for (var i = 0; i < 36; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('Satzpause'), findsNothing);
+    expect(find.textContaining('Satz 2/2'), findsOneWidget);
+  });
 }

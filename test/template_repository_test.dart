@@ -43,6 +43,34 @@ void main() {
           ['beine_po_kurzhanteln.json', 'push_kurzhanteln.json']);
     });
 
+    test('überspringt unvollständige Einträge statt abzubrechen', () async {
+      final client = MockClient((request) async => http.Response(
+            '''
+            [
+              {"name": "unterordner", "download_url": null},
+              {"download_url": "https://raw/ohne_name.json"},
+              {"name": "unsicher.json", "download_url": "http://raw/x.json"},
+              "kein objekt",
+              {"name": "ok.json", "download_url": "https://raw/ok.json"}
+            ]
+            ''',
+            200,
+          ));
+      final templates =
+          await TemplateRepository(client: client).listTemplates();
+
+      expect(templates.map((t) => t.fileName), ['ok.json']);
+    });
+
+    test('wirft bei unerwarteter Antwort eine TemplateRepositoryException',
+        () async {
+      for (final body in ['{"message": "rate limit"}', 'kein json']) {
+        final client = MockClient((request) async => http.Response(body, 200));
+        expect(TemplateRepository(client: client).listTemplates(),
+            throwsA(isA<TemplateRepositoryException>()));
+      }
+    });
+
     test('wirft bei Fehlerstatus eine TemplateRepositoryException', () async {
       final client = MockClient((request) async => http.Response('', 404));
       final repo = TemplateRepository(client: client);
